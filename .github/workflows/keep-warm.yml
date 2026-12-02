@@ -1,0 +1,16 @@
+name: Keep server warm
+
+on:
+  schedule:
+    # Every 10 minutes, 07:00 to 23:50 Kenya time (UTC+3 = 04:00 to 20:50 UTC)
+    - cron: "*/10 4-20 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping the API
+        run: curl -s -o /dev/null -m 90 -w "%{http_code}\n" https://student-budget-tracker-api.onrender.com/api/health || true
