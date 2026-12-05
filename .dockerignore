@@ -1,0 +1,48 @@
+# Git
+.git
+.github
+.gitignore
+
+# Python environments and caches
+.venv
+venv
+__pycache__
+*.py[cod]
+.pytest_cache
+.mypy_cache
+.ruff_cache
+
+# IDE and editor files
+.vscode
+.vs
+.idea
+
+# Environment variables and secrets
+.env
+.env.*
+
+# Databases and database backups
+*.db
+*.sqlite
+*.sqlite3
+*.db-shm
+*.db-wal
+backups
+backend/backups
+
+# Tests and development configuration
+tests
+**/tests
+requirements-dev.txt
+pytest.ini
+pyproject.toml
+
+# Logs and temporary files
+*.log
+*.tmp
+*.bak
+.DS_Store
+Thumbs.db
+
+# Docker runtime data
+docker-data/

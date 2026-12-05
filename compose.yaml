@@ -1,0 +1,15 @@
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: student-budget-tracker-api
+    ports:
+      - "5000:5000"
+    environment:
+      SECRET_KEY: ${SECRET_KEY}
+      DB_PATH: /data/budget.db
+      CROSS_SITE_COOKIES: ""
+    volumes:
+      - ./docker-data:/data
+    restart: unless-stopped
