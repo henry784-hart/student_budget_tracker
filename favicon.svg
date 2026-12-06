@@ -1,4 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <rect width="32" height="32" rx="7" fill="#153552"/>
-  <text x="16" y="23" font-family="system-ui, sans-serif" font-size="19" font-weight="bold" text-anchor="middle" fill="#00fad4">K</text>
+
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="14" fill="#172B46"/>
+  <path
+    d="M43 17H25a10 10 0 0 0 0 20h14a10 10 0 0 1 0 20H19"
+    fill="none"
+    stroke="#60A5FA"
+    stroke-width="7"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
 </svg>

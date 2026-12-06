@@ -33,8 +33,11 @@ body.login-page {
 }
 
 .auth-card h1 {
-  margin: 0 0 4px;
-  font-size: 1.45rem;
+  margin: 0 0 8px;
+  font-size: 1.8rem;
+  font-weight: 800;
+  letter-spacing: -1px;
+  color: #60A5FA;
 }
 
 .auth-card .subtitle {
