@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#142D4E">
+  <meta name="theme-color" content="#F3F6F9">
   <meta name="description" content="SmartTrack - Track your income, expenses and monthly budget with ease.">
   <title>SmartTrack | Personal Budget Tracker</title>
 
@@ -18,6 +18,18 @@
 
     <div class="account-bar">
       <span id="account-email" class="account-email"></span>
+
+      <button
+        id="theme-toggle"
+        type="button"
+        class="theme-toggle"
+        aria-label="Switch to dark theme"
+        title="Switch to dark theme"
+      >
+        <span id="theme-icon" aria-hidden="true">🌙</span>
+        <span class="theme-label">Dark mode</span>
+      </button>
+
       <button id="logout-btn" type="button" class="logout-btn">
         Sign out
       </button>
@@ -202,7 +214,8 @@
     </section>
   </main>
 
-  <script src="scripts/wakeup.js"></script>
-  <script src="scripts/app.js"></script>
+ <script src="scripts/wakeup.js"></script>
+<script src="scripts/theme.js"></script>
+<script src="scripts/app.js"></script>
 </body>
 </html>

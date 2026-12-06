@@ -1,10 +1,12 @@
-
 /* ==========================================================
-   SMARTTRACK - PROFESSIONAL DASHBOARD DESIGN
+   SMARTTRACK - PROFESSIONAL DASHBOARD
+   LIGHT AND DARK THEME
    ========================================================== */
 
 /* 1. Design tokens */
 :root {
+  color-scheme: light;
+
   --navy: #142D4E;
   --navy-light: #1D416B;
   --blue: #2878B5;
@@ -27,6 +29,8 @@
   --red: #D9534F;
   --red-light: #FCEDEC;
 
+  --chart-track: #E8EDF3;
+
   --shadow: 0 3px 14px rgba(20, 45, 78, 0.07);
   --shadow-hover: 0 7px 22px rgba(20, 45, 78, 0.11);
 
@@ -34,7 +38,39 @@
   --radius-small: 9px;
 }
 
-/* 2. Global reset */
+/* 2. Dark theme */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --navy: #E5EDF7;
+  --navy-light: #C7D8EC;
+  --blue: #55A8E8;
+  --blue-light: #1C344B;
+  --teal: #36C5B8;
+  --teal-light: #173D3A;
+
+  --white: #182536;
+  --background: #101B29;
+  --surface: #182536;
+  --border: #304256;
+
+  --text: #E0E8F1;
+  --muted: #A3B2C3;
+
+  --green: #4CCB86;
+  --green-light: #193A30;
+  --orange: #F0B85A;
+  --orange-light: #40331F;
+  --red: #F07878;
+  --red-light: #402626;
+
+  --chart-track: #43546A;
+
+  --shadow: 0 3px 14px rgba(0, 0, 0, 0.20);
+  --shadow-hover: 0 7px 22px rgba(0, 0, 0, 0.30);
+}
+
+/* 3. Global reset */
 * {
   box-sizing: border-box;
 }
@@ -85,7 +121,7 @@ button:disabled {
   cursor: not-allowed;
 }
 
-/* 3. Main layout */
+/* 4. Main layout */
 main {
   width: 100%;
   max-width: 1100px;
@@ -112,7 +148,7 @@ h2 {
   letter-spacing: -0.2px;
 }
 
-/* 4. Application header */
+/* 5. Application header */
 .app-header {
   max-width: 1100px;
   margin: 0 auto 1.5rem;
@@ -161,7 +197,49 @@ h2 {
   border-color: var(--blue);
 }
 
-/* 5. General dashboard cards */
+/* 6. Theme switcher */
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  padding: 0.5rem 0.85rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-small);
+  background: var(--blue-light);
+  color: var(--navy);
+  font-size: 0.85rem;
+  font-weight: 650;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.theme-toggle:hover {
+  border-color: var(--blue);
+  transform: translateY(-1px);
+}
+
+.theme-toggle:focus-visible {
+  outline: 3px solid rgba(40, 120, 181, 0.35);
+  outline-offset: 3px;
+}
+
+#theme-icon {
+  font-size: 1rem;
+  line-height: 1;
+}
+
+.theme-label {
+  white-space: nowrap;
+}
+
+:root[data-theme="dark"] .theme-toggle {
+  background: #263A50;
+  border-color: #40566D;
+  color: #F5C86A;
+}
+
+/* 7. General dashboard cards */
 section {
   margin-bottom: 1.2rem;
   padding: 1.35rem;
@@ -172,7 +250,7 @@ section {
   min-width: 0;
 }
 
-/* 6. Overall financial summary */
+/* 8. Overall financial summary */
 #summary {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -205,7 +283,7 @@ section {
   color: var(--red);
 }
 
-/* 7. Monthly summary */
+/* 9. Monthly summary */
 #monthly-summary {
   padding-top: 1.25rem;
 }
@@ -232,6 +310,10 @@ section {
   background: #F8FAFC;
   border: 1px solid var(--border);
   border-radius: var(--radius-small);
+}
+
+:root[data-theme="dark"] .monthly-card {
+  background: #202F42;
 }
 
 .monthly-card .label {
@@ -261,7 +343,7 @@ section {
   color: var(--blue);
 }
 
-/* 8. Form controls */
+/* 10. Form controls */
 #transaction-form {
   display: grid;
   gap: 0.8rem;
@@ -282,7 +364,18 @@ section {
   color-scheme: light;
   transition:
     border-color 0.2s ease,
-    box-shadow 0.2s ease;
+    box-shadow 0.2s ease,
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+
+:root[data-theme="dark"] #add-transaction input,
+:root[data-theme="dark"] #add-transaction select,
+:root[data-theme="dark"] #budget-form input,
+:root[data-theme="dark"] #mpesa-text {
+  background: #202F42;
+  color: var(--text);
+  color-scheme: dark;
 }
 
 #add-transaction input:focus,
@@ -300,11 +393,17 @@ section {
   color: #9AA7B5;
 }
 
+:root[data-theme="dark"] #add-transaction input::placeholder,
+:root[data-theme="dark"] #budget-form input::placeholder,
+:root[data-theme="dark"] #mpesa-text::placeholder {
+  color: #A3B2C3;
+}
+
 #note {
   grid-column: 1 / -1;
 }
 
-/* 9. Primary buttons */
+/* 11. Primary buttons */
 #add-transaction button,
 #budget-form button,
 #mpesa-btn {
@@ -333,7 +432,11 @@ section {
   background: #536579 !important;
 }
 
-/* 10. M-Pesa section */
+:root[data-theme="dark"] #cancel-btn {
+  background: #536579 !important;
+}
+
+/* 12. M-Pesa section */
 #mpesa-text {
   display: block;
   min-height: 100px;
@@ -357,7 +460,7 @@ section {
   opacity: 0.6;
 }
 
-/* 11. Category pie chart */
+/* 13. Category pie chart */
 .breakdown-content {
   display: flex;
   align-items: center;
@@ -378,7 +481,7 @@ section {
 }
 
 .category-chart {
-  background: conic-gradient(#E8EDF3 0% 100%);
+  background: conic-gradient(var(--chart-track) 0% 100%);
 }
 
 .category-chart::before,
@@ -417,7 +520,7 @@ section {
   overflow-wrap: anywhere;
 }
 
-/* 12. Category chart legend */
+/* 14. Category chart legend */
 #breakdown-list {
   flex: 1 1 280px;
   min-width: 0;
@@ -438,6 +541,10 @@ section {
   gap: 0.55rem;
   padding: 0.7rem 0;
   border-bottom: 1px solid #EDF1F5;
+}
+
+:root[data-theme="dark"] #breakdown-list .bd-item {
+  border-color: var(--border);
 }
 
 .bd-swatch {
@@ -474,7 +581,7 @@ section {
   text-align: center;
 }
 
-/* 13. Monthly budget form and donut */
+/* 15. Monthly budget form and donut */
 #budget-form {
   display: flex;
   gap: 0.7rem;
@@ -499,7 +606,7 @@ section {
 .budget-chart {
   width: 190px;
   height: 190px;
-  background: conic-gradient(#E8EDF3 0% 100%);
+  background: conic-gradient(var(--chart-track) 0% 100%);
 }
 
 .budget-chart .chart-center strong {
@@ -554,10 +661,10 @@ section {
 }
 
 .remaining-dot {
-  background: #E8EDF3;
+  background: var(--chart-track);
 }
 
-/* 14. Transaction history */
+/* 16. Transaction history */
 #list {
   margin: 0;
   padding: 0;
@@ -572,6 +679,10 @@ section {
   padding: 0.9rem 0;
   border-bottom: 1px solid #EDF1F5;
   overflow-wrap: anywhere;
+}
+
+:root[data-theme="dark"] #list li {
+  border-color: var(--border);
 }
 
 #list li:last-child {
@@ -610,7 +721,7 @@ section {
   border: none;
   border-radius: 7px;
   background: var(--red);
-  color: var(--white);
+  color: #FFFFFF;
   font-size: 0.8rem;
   font-weight: 650;
   cursor: pointer;
@@ -624,7 +735,7 @@ section {
   background: var(--blue);
 }
 
-/* 15. Application status */
+/* 17. Application status */
 #app-status {
   margin: 0 0 1rem;
   padding: 0.8rem 1rem;
@@ -636,7 +747,29 @@ section {
   overflow-wrap: anywhere;
 }
 
-/* 16. Responsive tablet and desktop layout */
+:root[data-theme="dark"] #app-status {
+  border-color: #704343;
+}
+
+/* 18. Smooth theme transitions */
+body,
+section,
+.app-header,
+.monthly-card,
+#summary div,
+input,
+select,
+textarea,
+.logout-btn,
+.theme-toggle {
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+/* 19. Responsive tablet and desktop layout */
 @media (min-width: 768px) {
   body {
     padding: 2rem;
@@ -684,7 +817,7 @@ section {
   }
 }
 
-/* 17. Mobile layout */
+/* 20. Mobile layout */
 @media (max-width: 600px) {
   body {
     padding: 0.8rem;
@@ -701,6 +834,11 @@ section {
 
   .account-bar {
     gap: 0.45rem;
+    font-size: 0.75rem;
+  }
+
+  .theme-toggle {
+    padding: 0.45rem 0.6rem;
     font-size: 0.75rem;
   }
 
@@ -770,7 +908,7 @@ section {
   }
 }
 
-/* 18. Very narrow screens */
+/* 21. Very narrow screens */
 @media (max-width: 360px) {
   #summary {
     grid-template-columns: 1fr;
@@ -798,7 +936,7 @@ section {
   }
 }
 
-/* 19. Reduced motion accessibility */
+/* 22. Reduced motion accessibility */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

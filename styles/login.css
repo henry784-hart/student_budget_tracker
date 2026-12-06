@@ -1,6 +1,7 @@
 
 /* ==========================================================
    SMARTTRACK - LOGIN AND REGISTRATION DESIGN
+   LIGHT MODE + DARK MODE
    ========================================================== */
 
 /* 1. Brand colours */
@@ -13,6 +14,7 @@
 
   --white: #FFFFFF;
   --background: #F3F6F9;
+  --surface: #FFFFFF;
   --border: #DCE4EC;
 
   --ink: #263445;
@@ -23,9 +25,50 @@
 
   --success: #198754;
   --success-background: #E9F7EF;
+
+  --tab-background: #F0F4F8;
+  --tab-border: #E8EDF3;
+  --input-placeholder: #A0ACB9;
+  --input-hover: #B8C7D5;
+  --copyright: #9AA7B5;
+  --shadow: rgba(20, 45, 78, 0.09);
+  --shadow-strong: rgba(20, 45, 78, 0.16);
 }
 
-/* 2. Global reset */
+/* 2. Dark theme colours */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --navy: #E5EDF7;
+  --navy-light: #C7D8EC;
+  --blue: #55A8E8;
+  --blue-light: #1C344B;
+  --teal: #36C5B8;
+
+  --white: #182536;
+  --background: #101B29;
+  --surface: #182536;
+  --border: #304256;
+
+  --ink: #E0E8F1;
+  --muted: #A3B2C3;
+
+  --danger: #F07878;
+  --danger-background: #402626;
+
+  --success: #4CCB86;
+  --success-background: #193A30;
+
+  --tab-background: #122235;
+  --tab-border: #304256;
+  --input-placeholder: #8496AA;
+  --input-hover: #536A82;
+  --copyright: #8496AA;
+  --shadow: rgba(0, 0, 0, 0.25);
+  --shadow-strong: rgba(0, 0, 0, 0.35);
+}
+
+/* 3. Global reset */
 * {
   box-sizing: border-box;
 }
@@ -63,26 +106,35 @@ body.login-page {
       transparent 35%
     ),
     var(--background);
+
+  transition:
+    background 0.2s ease,
+    color 0.2s ease;
 }
 
-/* 3. Authentication card */
+/* 4. Authentication card */
 .auth-card {
   width: 100%;
   max-width: 430px;
 
   padding: 2.3rem;
 
-  background: var(--white);
+  background: var(--surface);
 
   border: 1px solid var(--border);
   border-radius: 18px;
 
   box-shadow:
-    0 15px 45px rgba(20, 45, 78, 0.09),
+    0 15px 45px var(--shadow),
     0 2px 8px rgba(20, 45, 78, 0.03);
+
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
 }
 
-/* 4. Brand mark */
+/* 5. Brand mark */
 .brand-mark {
   width: 54px;
   height: 54px;
@@ -101,10 +153,10 @@ body.login-page {
   font-weight: 850;
   letter-spacing: -1px;
 
-  box-shadow: 0 5px 14px rgba(20, 45, 78, 0.18);
+  box-shadow: 0 5px 14px var(--shadow-strong);
 }
 
-/* 5. Heading and subtitle */
+/* 6. Heading and subtitle */
 .auth-card h1 {
   margin: 0 0 0.45rem;
 
@@ -128,7 +180,7 @@ body.login-page {
   text-align: center;
 }
 
-/* 6. Login and registration tabs */
+/* 7. Login and registration tabs */
 .tabs {
   display: flex;
   gap: 5px;
@@ -136,8 +188,8 @@ body.login-page {
   margin-bottom: 1.5rem;
   padding: 5px;
 
-  background: #F0F4F8;
-  border: 1px solid #E8EDF3;
+  background: var(--tab-background);
+  border: 1px solid var(--tab-border);
   border-radius: 11px;
 }
 
@@ -169,13 +221,13 @@ body.login-page {
 }
 
 .tabs button.is-active {
-  background: var(--white);
+  background: var(--surface);
   color: var(--navy);
 
-  box-shadow: 0 1px 5px rgba(20, 45, 78, 0.12);
+  box-shadow: 0 1px 5px var(--shadow);
 }
 
-/* 7. Form layout */
+/* 8. Form layout */
 #auth-form {
   display: grid;
   gap: 0;
@@ -205,7 +257,7 @@ body.login-page {
   border: 1px solid var(--border);
   border-radius: 9px;
 
-  background: var(--white);
+  background: var(--surface);
   color: var(--ink);
 
   font: inherit;
@@ -215,15 +267,21 @@ body.login-page {
 
   transition:
     border-color 0.2s ease,
-    box-shadow 0.2s ease;
+    box-shadow 0.2s ease,
+    background 0.2s ease,
+    color 0.2s ease;
+}
+
+:root[data-theme="dark"] .field input {
+  color-scheme: dark;
 }
 
 .field input::placeholder {
-  color: #A0ACB9;
+  color: var(--input-placeholder);
 }
 
 .field input:hover {
-  border-color: #B8C7D5;
+  border-color: var(--input-hover);
 }
 
 .field input:focus {
@@ -234,7 +292,7 @@ body.login-page {
   box-shadow: 0 0 0 3px rgba(40, 120, 181, 0.13);
 }
 
-/* 8. Password hint */
+/* 9. Password hint */
 .field .hint {
   display: block;
 
@@ -246,7 +304,7 @@ body.login-page {
   line-height: 1.5;
 }
 
-/* 9. Main submit button */
+/* 10. Main submit button */
 .submit-btn {
   display: block;
   width: 100%;
@@ -276,7 +334,7 @@ body.login-page {
   background: var(--navy-light);
   transform: translateY(-1px);
 
-  box-shadow: 0 5px 14px rgba(20, 45, 78, 0.16);
+  box-shadow: 0 5px 14px var(--shadow-strong);
 }
 
 .submit-btn:active:not(:disabled) {
@@ -288,7 +346,7 @@ body.login-page {
   cursor: not-allowed;
 }
 
-/* 10. Authentication messages */
+/* 11. Authentication messages */
 .auth-message {
   display: none;
 
@@ -313,7 +371,7 @@ body.login-page {
   border-color: #B7E3C9;
 }
 
-/* 11. Forgot password */
+/* 12. Forgot password */
 .forgot-row {
   margin: 1rem 0 0;
 
@@ -346,7 +404,7 @@ body.login-page {
   outline-offset: 3px;
 }
 
-/* 12. Footer */
+/* 13. Footer */
 .auth-divider {
   height: 1px;
   margin: 1.4rem 0;
@@ -379,20 +437,20 @@ body.login-page {
 .copyright {
   margin: 1.4rem 0 0;
 
-  color: #9AA7B5;
+  color: var(--copyright);
 
   font-size: 0.72rem;
   text-align: center;
 }
 
-/* 13. Accessibility */
+/* 14. Accessibility */
 button:focus-visible,
 input:focus-visible {
   outline: 3px solid rgba(40, 120, 181, 0.22);
   outline-offset: 2px;
 }
 
-/* 14. Mobile layout */
+/* 15. Mobile layout */
 @media (max-width: 480px) {
   body.login-page {
     padding: 15px;
@@ -412,7 +470,7 @@ input:focus-visible {
   }
 }
 
-/* 15. Reduced motion accessibility */
+/* 16. Reduced motion accessibility */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

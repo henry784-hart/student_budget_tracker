@@ -447,9 +447,8 @@ function renderBudget() {
     budgetPercent.textContent = "0%";
 
     budgetChart.className = "budget-chart";
-    budgetChart.style.background =
-      "conic-gradient(#E8EDF3 0% 100%)";
-
+   budgetChart.style.background =
+  "conic-gradient(var(--chart-track) 0% 100%)";
     budgetChart.setAttribute(
       "aria-label",
       "No monthly budget has been set"
@@ -492,7 +491,7 @@ function renderBudget() {
   budgetChart.className = "budget-chart " + state;
 
   budgetChart.style.background =
-    `conic-gradient(${spentColor} 0% ${chartPercentage}%, #E8EDF3 ${chartPercentage}% 100%)`;
+  `conic-gradient(${spentColor} 0% ${chartPercentage}%, var(--chart-track) ${chartPercentage}% 100%)`;
 
   budgetChart.setAttribute(
     "aria-label",
@@ -536,7 +535,7 @@ function renderBreakdown() {
     categoryTotal.textContent = "KES 0";
 
     categoryChart.style.background =
-      "conic-gradient(#E8EDF3 0% 100%)";
+  "conic-gradient(var(--chart-track) 0% 100%)";
 
     categoryChart.setAttribute(
       "aria-label",
