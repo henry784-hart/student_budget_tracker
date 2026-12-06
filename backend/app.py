@@ -255,18 +255,26 @@ def init_db():
     conn.close()
 
 # --- Validation helpers -----------------------------------------------------
+
 def parse_money(value):
     """Return a positive, finite amount rounded to 2 dp, or None if invalid."""
     try:
         amount = float(value)
     except (TypeError, ValueError):
         return None
-    if not math.isfinite(amount):  # rejects nan, inf, -inf
+
+    if not math.isfinite(amount):
         return None
+
     if amount <= 0 or amount > MAX_AMOUNT:
         return None
-    return round(amount, 2)
 
+    rounded_amount = round(amount, 2)
+
+    if rounded_amount <= 0:
+        return None
+
+    return rounded_amount
 
 def clean(data):
     """Check the incoming transaction JSON. Returns (values, error)."""
