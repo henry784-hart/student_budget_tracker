@@ -1,177 +1,422 @@
-/* Login / register page styles */
+
+/* ==========================================================
+   SMARTTRACK - LOGIN AND REGISTRATION DESIGN
+   ========================================================== */
+
+/* 1. Brand colours */
 :root {
-  --bg: #0f172a;
-  --card: #ff000009;
-  --ink: #000000;
-  --muted: #64748b;
-  --primary: #2563eb;
-  --primary-dark: #0d266a00;
-  --danger: #010101;
-  --border: #006eff;
+  --navy: #142D4E;
+  --navy-light: #1D416B;
+  --blue: #2878B5;
+  --blue-light: #EAF3FA;
+  --teal: #19A7A0;
+
+  --white: #FFFFFF;
+  --background: #F3F6F9;
+  --border: #DCE4EC;
+
+  --ink: #263445;
+  --muted: #718096;
+
+  --danger: #C03935;
+  --danger-background: #FCEDEC;
+
+  --success: #198754;
+  --success-background: #E9F7EF;
 }
 
-* { box-sizing: border-box; }
+/* 2. Global reset */
+* {
+  box-sizing: border-box;
+}
+
+html {
+  min-height: 100%;
+}
 
 body.login-page {
-  margin: 0;
   min-height: 100vh;
+  margin: 0;
+  padding: 24px;
+
   display: grid;
   place-items: center;
-  padding: 24px;
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  background: linear-gradient(160deg, #0f172a 0%, #1e3a8a 100%);
+
+  font-family:
+    Inter,
+    system-ui,
+    -apple-system,
+    "Segoe UI",
+    sans-serif;
+
   color: var(--ink);
+
+  background:
+    radial-gradient(
+      circle at 10% 10%,
+      rgba(25, 167, 160, 0.09),
+      transparent 32%
+    ),
+    radial-gradient(
+      circle at 90% 90%,
+      rgba(40, 120, 181, 0.10),
+      transparent 35%
+    ),
+    var(--background);
 }
 
+/* 3. Authentication card */
 .auth-card {
   width: 100%;
-  max-width: 380px;
-  background: var(--card);
-  border-radius: 16px;
-  padding: 28px;
-  box-shadow: 0 22px 50px rgba(2, 6, 23, 0.45);
+  max-width: 430px;
+
+  padding: 2.3rem;
+
+  background: var(--white);
+
+  border: 1px solid var(--border);
+  border-radius: 18px;
+
+  box-shadow:
+    0 15px 45px rgba(20, 45, 78, 0.09),
+    0 2px 8px rgba(20, 45, 78, 0.03);
 }
 
-.auth-card h1 {
-  margin: 0 0 8px;
-  font-size: 1.8rem;
-  font-weight: 800;
+/* 4. Brand mark */
+.brand-mark {
+  width: 54px;
+  height: 54px;
+
+  display: grid;
+  place-items: center;
+
+  margin: 0 auto 1rem;
+
+  border-radius: 15px;
+
+  background: var(--navy);
+  color: var(--white);
+
+  font-size: 1.15rem;
+  font-weight: 850;
   letter-spacing: -1px;
-  color: #60A5FA;
+
+  box-shadow: 0 5px 14px rgba(20, 45, 78, 0.18);
+}
+
+/* 5. Heading and subtitle */
+.auth-card h1 {
+  margin: 0 0 0.45rem;
+
+  color: var(--navy);
+
+  font-size: 2rem;
+  font-weight: 850;
+  letter-spacing: -1.1px;
+
+  text-align: center;
 }
 
 .auth-card .subtitle {
-  margin: 0 0 20px;
+  margin: 0 0 1.8rem;
+
   color: var(--muted);
+
   font-size: 0.9rem;
+  line-height: 1.6;
+
+  text-align: center;
 }
 
+/* 6. Login and registration tabs */
 .tabs {
   display: flex;
-  gap: 8px;
-  margin-bottom: 20px;
-  background: #ffffff;
-  border-radius: 10px;
-  padding: 4px;
+  gap: 5px;
+
+  margin-bottom: 1.5rem;
+  padding: 5px;
+
+  background: #F0F4F8;
+  border: 1px solid #E8EDF3;
+  border-radius: 11px;
 }
 
 .tabs button {
   flex: 1;
-  border: 0;
-  padding: 9px 12px;
+
+  padding: 0.7rem 0.8rem;
+
+  border: none;
   border-radius: 8px;
+
   background: transparent;
   color: var(--muted);
+
   font: inherit;
-  font-weight: 600;
+  font-size: 0.88rem;
+  font-weight: 700;
+
   cursor: pointer;
+
+  transition:
+    background 0.2s ease,
+    color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.tabs button:hover:not(.is-active) {
+  color: var(--navy);
 }
 
 .tabs button.is-active {
-  background: var(--card);
-  color: var(--ink);
-  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.15);
+  background: var(--white);
+  color: var(--navy);
+
+  box-shadow: 0 1px 5px rgba(20, 45, 78, 0.12);
+}
+
+/* 7. Form layout */
+#auth-form {
+  display: grid;
+  gap: 0;
 }
 
 .field {
-  margin-bottom: 14px;
+  margin-bottom: 1.1rem;
 }
 
 .field label {
   display: block;
-  font-size: 0.82rem;
-  font-weight: 600;
-  margin-bottom: 6px;
-  color: #334155;
+
+  margin-bottom: 0.45rem;
+
+  color: var(--navy);
+
+  font-size: 0.85rem;
+  font-weight: 700;
 }
 
 .field input {
+  display: block;
   width: 100%;
-  padding: 11px 12px;
+
+  padding: 0.85rem 0.9rem;
+
   border: 1px solid var(--border);
   border-radius: 9px;
-  font: inherit;
-  background: #ffffff;
+
+  background: var(--white);
   color: var(--ink);
+
+  font: inherit;
+  font-size: 0.92rem;
+
+  color-scheme: light;
+
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.field input::placeholder {
+  color: #A0ACB9;
+}
+
+.field input:hover {
+  border-color: #B8C7D5;
 }
 
 .field input:focus {
   outline: none;
-  border-color: var(--primary);
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.18);
+
+  border-color: var(--blue);
+
+  box-shadow: 0 0 0 3px rgba(40, 120, 181, 0.13);
 }
 
+/* 8. Password hint */
 .field .hint {
   display: block;
-  margin-top: 6px;
+
+  margin-top: 0.5rem;
+
+  color: var(--muted);
+
   font-size: 0.76rem;
-  color: var(--muted);
-}
-
-.submit-btn {
-  width: 100%;
-  margin-top: 6px;
-  padding: 12px;
-  border: 0;
-  border-radius: 10px;
-  background: var(--primary);
-  color: #fff;
-  font: inherit;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.submit-btn:hover:not(:disabled) { background: var(--primary-dark); }
-.submit-btn:disabled { opacity: 0.6; cursor: not-allowed; }
-
-.auth-message {
-  display: none;
-  margin: 0 0 14px;
-  padding: 10px 12px;
-  border-radius: 9px;
-  font-size: 0.85rem;
-  background: #fef2f2;
-  color: var(--danger);
-  border: 1px solid #fecaca;
-}
-
-.auth-message.success {
-  background: #ecfdf5;
-  color: #047857;
-  border-color: #a7f3d0;
-}
-
-.auth-footer {
-  margin: 18px 0 0;
-  font-size: 0.78rem;
-  color: var(--muted);
-  text-align: center;
   line-height: 1.5;
 }
 
-/* "Forgot your password?" shown as a text link */
+/* 9. Main submit button */
+.submit-btn {
+  display: block;
+  width: 100%;
+
+  margin-top: 0.25rem;
+  padding: 0.9rem 1rem;
+
+  border: none;
+  border-radius: 9px;
+
+  background: var(--navy);
+  color: var(--white);
+
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 750;
+
+  cursor: pointer;
+
+  transition:
+    background 0.2s ease,
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.submit-btn:hover:not(:disabled) {
+  background: var(--navy-light);
+  transform: translateY(-1px);
+
+  box-shadow: 0 5px 14px rgba(20, 45, 78, 0.16);
+}
+
+.submit-btn:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.submit-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* 10. Authentication messages */
+.auth-message {
+  display: none;
+
+  margin: 0 0 1rem;
+  padding: 0.8rem 0.9rem;
+
+  border: 1px solid #F2C7C5;
+  border-radius: 9px;
+
+  background: var(--danger-background);
+  color: var(--danger);
+
+  font-size: 0.85rem;
+  line-height: 1.5;
+
+  overflow-wrap: anywhere;
+}
+
+.auth-message.success {
+  background: var(--success-background);
+  color: var(--success);
+  border-color: #B7E3C9;
+}
+
+/* 11. Forgot password */
 .forgot-row {
-  margin: 14px 0 0;
+  margin: 1rem 0 0;
+
   text-align: center;
 }
 
 .forgot-row .link-btn {
-  background: none;
+  padding: 0.35rem 0.5rem;
+
   border: none;
-  padding: 4px 6px;
+  border-radius: 5px;
+
+  background: transparent;
+  color: var(--blue);
+
   font: inherit;
-  font-size: 0.95rem;
-  color: #1d4ed8;
-  text-decoration: underline;
+  font-size: 0.85rem;
+  font-weight: 650;
+
   cursor: pointer;
-  border-radius: 4px;
 }
 
 .forgot-row .link-btn:hover {
-  color: #1e40af;
+  color: var(--navy);
+  text-decoration: underline;
 }
 
 .forgot-row .link-btn:focus-visible {
-  outline: 2px solid #1d4ed8;
+  outline: 2px solid var(--blue);
+  outline-offset: 3px;
+}
+
+/* 12. Footer */
+.auth-divider {
+  height: 1px;
+  margin: 1.4rem 0;
+
+  background: var(--border);
+}
+
+.auth-footer {
+  margin: 0;
+
+  color: var(--muted);
+
+  font-size: 0.78rem;
+  line-height: 1.7;
+
+  text-align: center;
+}
+
+.auth-footer a {
+  color: var(--blue);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.auth-footer a:hover {
+  color: var(--navy);
+  text-decoration: underline;
+}
+
+.copyright {
+  margin: 1.4rem 0 0;
+
+  color: #9AA7B5;
+
+  font-size: 0.72rem;
+  text-align: center;
+}
+
+/* 13. Accessibility */
+button:focus-visible,
+input:focus-visible {
+  outline: 3px solid rgba(40, 120, 181, 0.22);
   outline-offset: 2px;
+}
+
+/* 14. Mobile layout */
+@media (max-width: 480px) {
+  body.login-page {
+    padding: 15px;
+  }
+
+  .auth-card {
+    padding: 1.6rem 1.25rem;
+    border-radius: 14px;
+  }
+
+  .auth-card h1 {
+    font-size: 1.8rem;
+  }
+
+  .auth-card .subtitle {
+    font-size: 0.84rem;
+  }
+}
+
+/* 15. Reduced motion accessibility */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+  }
 }
