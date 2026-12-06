@@ -4,7 +4,7 @@
 
 A simple web app that helps university students record income and expenses, see their balance, and keep track of where their money goes.
 
-**Live app:** [https://henry784-hart.github.io/student_budget_tracker/](https://henry784-hart.github.io/student_budget_tracker/)
+**Live app:** [Open Student Budget Tracker](https://henry784-hart.github.io/student_budget_tracker/)
 
 ## Features
 
