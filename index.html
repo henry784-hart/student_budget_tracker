@@ -1,41 +1,67 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Student Budget Tracker</title>
+  <meta name="theme-color" content="#F3F6F9">
+  <meta name="description" content="SmartTrack - Track your income, expenses and monthly budget with ease.">
+  <title>SmartTrack | Personal Budget Tracker</title>
+
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
   <header class="app-header">
-    <h1>Student Budget Tracker</h1>
+    <h1>SmartTrack</h1>
+
     <div class="account-bar">
       <span id="account-email" class="account-email"></span>
-      <button id="logout-btn" type="button" class="logout-btn">Sign out</button>
+
+      <button
+        id="theme-toggle"
+        type="button"
+        class="theme-toggle"
+        aria-label="Switch to dark theme"
+        title="Switch to dark theme"
+      >
+        <span id="theme-icon" aria-hidden="true">🌙</span>
+        <span class="theme-label">Dark mode</span>
+      </button>
+
+      <button id="logout-btn" type="button" class="logout-btn">
+        Sign out
+      </button>
     </div>
   </header>
-  <main>
-    <p id="app-status" style="display:none"></p>
 
+  <main>
+    <p id="app-status" style="display: none"></p>
+
+    <!-- Overall financial summary -->
     <section id="summary">
       <div>Income: <span id="income">0</span></div>
       <div>Expenses: <span id="expenses">0</span></div>
       <div>Balance: <span id="balance">0</span></div>
     </section>
 
+    <!-- Current month summary -->
     <section id="monthly-summary">
       <h2>This month</h2>
       <p id="month-label" class="month-label"></p>
+
       <div class="monthly-cards">
         <div class="monthly-card income">
           <span class="label">Income</span>
           <strong id="monthly-income">KES 0</strong>
         </div>
+
         <div class="monthly-card expense">
           <span class="label">Expenses</span>
           <strong id="monthly-expenses">KES 0</strong>
         </div>
+
         <div class="monthly-card balance">
           <span class="label">Balance</span>
           <strong id="monthly-balance">KES 0</strong>
@@ -43,51 +69,153 @@
       </div>
     </section>
 
+    <!-- M-Pesa transaction helper -->
     <section id="mpesa">
       <h2>Paste M-Pesa message</h2>
-      <textarea id="mpesa-text" rows="3" placeholder="Paste the M-Pesa SMS here, e.g. QGH4XYZ12A Confirmed. Ksh250.00 paid to JAVA HOUSE on 10/11/26 at 1:24 PM."></textarea>
-      <button id="mpesa-btn" type="button">Fill form</button>
+
+      <textarea
+        id="mpesa-text"
+        rows="3"
+        placeholder="Paste the M-Pesa SMS here, e.g. QGH4XYZ12A Confirmed. Ksh250.00 paid to JAVA HOUSE on 10/11/26 at 1:24 PM."
+      ></textarea>
+
+      <button id="mpesa-btn" type="button">
+        Fill form
+      </button>
     </section>
 
+    <!-- Add or edit transactions -->
     <section id="add-transaction">
       <h2>Add transaction</h2>
+
       <form id="transaction-form" novalidate>
-        <input type="number" id="amount" placeholder="Amount (KES)" min="0.01" step="0.01" required>
+        <input
+          type="number"
+          id="amount"
+          placeholder="Amount (KES)"
+          min="0.01"
+          step="0.01"
+          required
+        >
+
         <select id="type">
           <option value="expense">Expense</option>
           <option value="income">Income</option>
         </select>
-        <input type="text" id="category" list="category-list" placeholder="Category e.g. Food" required>
+
+        <input
+          type="text"
+          id="category"
+          list="category-list"
+          placeholder="Category e.g. Food"
+          required
+        >
+
         <datalist id="category-list"></datalist>
+
         <input type="date" id="date" required>
-        <input type="text" id="note" placeholder="Note (optional) e.g. lunch at campus">
-        <button id="add-btn" type="submit">Add</button>
-        <button id="cancel-btn" type="button" style="display: none">Cancel edit</button>
+
+        <input
+          type="text"
+          id="note"
+          placeholder="Note (optional) e.g. lunch at campus"
+        >
+
+        <button id="add-btn" type="submit">
+          Add
+        </button>
+
+        <button
+          id="cancel-btn"
+          type="button"
+          style="display: none"
+        >
+          Cancel edit
+        </button>
       </form>
     </section>
 
+    <!-- Spending by category pie chart -->
     <section id="breakdown">
       <h2>Spending by category</h2>
-      <ul id="breakdown-list"></ul>
+
+      <div class="breakdown-content">
+        <div
+          id="category-chart"
+          class="category-chart"
+          role="img"
+          aria-label="Spending distribution by category"
+        >
+          <div class="chart-center">
+            <span>Total spent</span>
+            <strong id="category-total">KES 0</strong>
+          </div>
+        </div>
+
+        <ul id="breakdown-list"></ul>
+      </div>
     </section>
 
+    <!-- Monthly budget donut chart -->
     <section id="budget">
       <h2>Monthly budget</h2>
+
       <div id="budget-form">
-        <input type="number" id="budget-input" placeholder="Monthly limit (KES)" min="0.01" step="0.01">
-        <button id="budget-btn" type="button">Set limit</button>
+        <input
+          type="number"
+          id="budget-input"
+          placeholder="Monthly limit (KES)"
+          min="0.01"
+          step="0.01"
+        >
+
+        <button id="budget-btn" type="button">
+          Set limit
+        </button>
       </div>
-      <p id="budget-status">No limit set yet.</p>
-      <div class="bd-bar"><div id="budget-fill" class="bd-fill"></div></div>
+
+      <div class="budget-content">
+        <div
+          id="budget-chart"
+          class="budget-chart"
+          role="img"
+          aria-label="Monthly budget usage"
+        >
+          <div class="chart-center">
+            <strong id="budget-percent">0%</strong>
+            <span>Used</span>
+          </div>
+        </div>
+
+        <div class="budget-details">
+          <p id="budget-status">
+            No limit set yet.
+          </p>
+
+          <div class="budget-legend">
+            <span>
+              <i class="legend-dot spent-dot"></i>
+              Spent
+            </span>
+
+            <span>
+              <i class="legend-dot remaining-dot"></i>
+              Remaining
+            </span>
+          </div>
+        </div>
+      </div>
     </section>
 
+    <!-- Transaction history -->
     <section id="transactions">
       <h2>Transactions</h2>
       <ul id="list"></ul>
     </section>
   </main>
 
-    <script src="scripts/wakeup.js"></script>
-  <script src="scripts/app.js"></script>
+ <script src="scripts/wakeup.js"></script>
+<script src="scripts/theme.js"></script>
+<script src="scripts/app.js"></script>
 </body>
 </html>

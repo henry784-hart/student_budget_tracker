@@ -1,33 +1,81 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Sign in · Student Budget Tracker</title>
+  <meta name="theme-color" content="#142D4E">
+  <meta name="description" content="Sign in or create your SmartTrack account.">
+  <title>Sign in | SmartTrack</title>
+
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="stylesheet" href="styles/login.css">
 </head>
+
 <body class="login-page">
   <main class="auth-card">
-    <h1>Student Budget Tracker</h1>
-    <p class="subtitle">Sign in to see your own transactions and budget.</p>
 
-    <p id="auth-message" class="auth-message"></p>
+    <div class="brand-mark" aria-hidden="true">
+      <span>ST</span>
+    </div>
 
-    <div class="tabs">
-      <button id="tab-login" type="button" class="tab is-active">Sign in</button>
-      <button id="tab-register" type="button" class="tab">Create account</button>
+    <h1>SmartTrack</h1>
+
+    <p class="subtitle">
+      Manage your money. Understand your spending. Stay in control.
+    </p>
+
+    <p id="auth-message" class="auth-message" aria-live="polite"></p>
+
+    <div class="tabs" role="tablist" aria-label="Account options">
+      <button
+        id="tab-login"
+        type="button"
+        class="tab is-active"
+        role="tab"
+        aria-selected="true"
+      >
+        Sign in
+      </button>
+
+      <button
+        id="tab-register"
+        type="button"
+        class="tab"
+        role="tab"
+        aria-selected="false"
+      >
+        Create account
+      </button>
     </div>
 
     <form id="auth-form" novalidate>
+
       <div class="field">
-        <label for="email">Email</label>
-        <input type="email" id="email" name="email" autocomplete="username" required>
+        <label for="email">Email address</label>
+
+        <input
+          type="email"
+          id="email"
+          name="email"
+          autocomplete="username"
+          placeholder="Enter your email"
+          required
+        >
       </div>
 
       <div class="field">
         <label for="password">Password</label>
-        <input type="password" id="password" name="password" autocomplete="current-password" required>
+
+        <input
+          type="password"
+          id="password"
+          name="password"
+          autocomplete="current-password"
+          placeholder="Enter your password"
+          required
+        >
+
         <span id="password-hint" class="hint" style="display: none">
           At least 8 characters. Use something you don't use anywhere else.
         </span>
@@ -35,25 +83,54 @@
 
       <div id="confirm-field" class="field" style="display: none">
         <label for="confirm">Confirm password</label>
-        <input type="password" id="confirm" name="confirm" autocomplete="new-password">
+
+        <input
+          type="password"
+          id="confirm"
+          name="confirm"
+          autocomplete="new-password"
+          placeholder="Confirm your password"
+        >
       </div>
 
-      <button id="submit-btn" class="submit-btn" type="submit">Sign in</button>
+      <button
+        id="submit-btn"
+        class="submit-btn"
+        type="submit"
+      >
+        Sign in
+      </button>
+
     </form>
 
     <p id="forgot-row" class="forgot-row">
-      <button id="forgot-btn" type="button" class="link-btn">Forgot your password?</button>
+      <button
+        id="forgot-btn"
+        type="button"
+        class="link-btn"
+      >
+        Forgot your password?
+      </button>
     </p>
+
+    <div class="auth-divider"></div>
 
     <p class="auth-footer">
       Your data is private to your account. Nobody else can see or change it.
-      Read the <a href="privacy.html" target="_blank" rel="noopener">privacy note</a>.
+      Read the
+      <a href="privacy.html" target="_blank" rel="noopener">
+        privacy note
+      </a>.
     </p>
+
+    <p class="copyright">
+      SmartTrack · Personal Budget Tracker
+    </p>
+
   </main>
 
-    <script src="scripts/wakeup.js"></script>
-  <script src="scripts/auth.js"></script>
-
-  
+ <script src="scripts/wakeup.js"></script>
+<script src="scripts/theme.js"></script>
+<script src="scripts/auth.js"></script>
 </body>
 </html>

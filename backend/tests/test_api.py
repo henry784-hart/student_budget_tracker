@@ -234,10 +234,19 @@ def test_list_is_newest_first(client):
     assert dates == ["2026-11-09", "2026-11-01"]
 
 
+
 def test_rejects_bad_amount(client):
     assert client.post("/api/transactions", json=make_tx(amount=-5)).status_code == 400
     assert client.post("/api/transactions", json=make_tx(amount=0)).status_code == 400
     assert client.post("/api/transactions", json=make_tx(amount="abc")).status_code == 400
+
+
+def test_rejects_amount_that_rounds_to_zero(client):
+    response = client.post(
+        "/api/transactions",
+        json=make_tx(amount=0.001),
+    )
+    assert response.status_code == 400
 
 
 def test_rejects_nan_and_infinity(client):

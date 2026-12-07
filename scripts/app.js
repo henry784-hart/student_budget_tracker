@@ -1,3 +1,8 @@
+
+// ============================================================
+// SMARTTRACK - FRONTEND APPLICATION
+// ============================================================
+
 // 1. Settings and saved data
 // Locally the API runs on port 5000; on GitHub Pages it points at the deployed backend.
 const API_URL =
@@ -7,13 +12,29 @@ const API_URL =
 
 let transactions = [];
 
-// The monthly budget is loaded from the server (see loadBudget)
+// The monthly budget is loaded from the server (see loadBudget).
 let monthlyBudget = 0;
 
-// Which transaction is being edited (null = none)
+// Which transaction is being edited (null = none).
 let editingId = null;
 
-// 2. Grab the page elements we need
+// Chart colours used for spending categories.
+const CHART_COLORS = [
+  "#2878B5",
+  "#19A7A0",
+  "#7356BF",
+  "#E5A443",
+  "#E16B75",
+  "#4C91A8",
+  "#8A9B45",
+  "#D17A42",
+  "#6375A5",
+  "#9A6B91",
+  "#4F9D69",
+  "#8293A5",
+];
+
+// 2. Grab the page elements we need.
 const amountInput = document.getElementById("amount");
 const typeInput = document.getElementById("type");
 const categoryInput = document.getElementById("category");
@@ -24,27 +45,36 @@ const addBtn = document.getElementById("add-btn");
 const cancelBtn = document.getElementById("cancel-btn");
 const categoryList = document.getElementById("category-list");
 const list = document.getElementById("list");
+
 const incomeEl = document.getElementById("income");
 const expensesEl = document.getElementById("expenses");
 const balanceEl = document.getElementById("balance");
+
 const monthlyIncomeEl = document.getElementById("monthly-income");
 const monthlyExpensesEl = document.getElementById("monthly-expenses");
 const monthlyBalanceEl = document.getElementById("monthly-balance");
 const monthLabelEl = document.getElementById("month-label");
+
 const breakdownList = document.getElementById("breakdown-list");
+const categoryChart = document.getElementById("category-chart");
+const categoryTotal = document.getElementById("category-total");
+
 const budgetInput = document.getElementById("budget-input");
 const budgetBtn = document.getElementById("budget-btn");
 const budgetStatus = document.getElementById("budget-status");
-const budgetFill = document.getElementById("budget-fill");
+const budgetChart = document.getElementById("budget-chart");
+const budgetPercent = document.getElementById("budget-percent");
+
 const statusEl = document.getElementById("app-status");
 const mpesaText = document.getElementById("mpesa-text");
 const mpesaBtn = document.getElementById("mpesa-btn");
 const accountEmailEl = document.getElementById("account-email");
 const logoutBtn = document.getElementById("logout-btn");
 
-// 3. Date and number helpers
+// 3. Date and number helpers.
 function getTodayISODate() {
   const now = new Date();
+
   return (
     now.getFullYear() +
     "-" +
@@ -56,7 +86,12 @@ function getTodayISODate() {
 
 function getCurrentMonthKey() {
   const now = new Date();
-  return now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0");
+
+  return (
+    now.getFullYear() +
+    "-" +
+    String(now.getMonth() + 1).padStart(2, "0")
+  );
 }
 
 function getMonthLabel(date = new Date()) {
@@ -67,14 +102,16 @@ function getMonthLabel(date = new Date()) {
 }
 
 function formatNumber(n) {
-  return n.toLocaleString("en-US", { maximumFractionDigits: 2 });
+  return Number(n || 0).toLocaleString("en-US", {
+    maximumFractionDigits: 2,
+  });
 }
 
 function formatCurrency(n) {
   return `KES ${formatNumber(n)}`;
 }
 
-// 4. Talking to the server
+// 4. Talking to the server.
 function showStatus(message) {
   statusEl.textContent = message;
   statusEl.style.display = message ? "block" : "none";
@@ -82,19 +119,24 @@ function showStatus(message) {
 
 async function request(path, options = {}) {
   const response = await fetch(API_URL + path, {
-    credentials: "include", // send the session cookie
-    headers: { "Content-Type": "application/json" },
+    credentials: "include",
+    headers: {
+      "Content-Type": "application/json",
+    },
     ...options,
   });
+
   const data = await response.json().catch(() => ({}));
+
   if (response.status === 401) {
-    // Session expired or the user is not signed in: go to the login page.
     redirectToLogin();
     throw new Error("Please sign in again.");
   }
+
   if (!response.ok) {
     throw new Error(data.error || "Something went wrong.");
   }
+
   return data;
 }
 
@@ -113,11 +155,15 @@ async function loadAccount() {
 
 async function logout() {
   logoutBtn.disabled = true;
+
   try {
-    await request("/auth/logout", { method: "POST" });
+    await request("/auth/logout", {
+      method: "POST",
+    });
   } catch (err) {
     // Even if the call fails, drop the local state and go to login.
   }
+
   transactions = [];
   location.replace("login.html");
 }
@@ -126,6 +172,7 @@ function describeError(err) {
   if (err instanceof TypeError) {
     return "Cannot reach the server. Is the backend running on port 5000?";
   }
+
   return err.message;
 }
 
@@ -136,6 +183,7 @@ async function loadTransactions() {
   } catch (err) {
     showStatus(describeError(err));
   }
+
   render();
   loadAccount();
 }
@@ -144,16 +192,20 @@ async function loadTransactions() {
 // loadTransactions() finishing after this one.
 async function loadBudget() {
   try {
-    const data = await request("/budget?month=" + getCurrentMonthKey());
+    const data = await request(
+      "/budget?month=" + getCurrentMonthKey()
+    );
+
     monthlyBudget = data.limit || 0;
     budgetInput.value = monthlyBudget > 0 ? monthlyBudget : "";
   } catch (err) {
     budgetStatus.textContent = describeError(err);
   }
+
   render();
 }
 
-// 5. Form helpers
+// 5. Form helpers.
 function clearForm() {
   amountInput.value = "";
   categoryInput.value = "";
@@ -169,12 +221,17 @@ function exitEditMode() {
   clearForm();
 }
 
-// 6. Add a new transaction, or save changes to one being edited
+// 6. Add a new transaction, or save changes to one being edited.
 async function addTransaction() {
   const amount = parseFloat(amountInput.value);
   const category = categoryInput.value.trim();
 
-  if (isNaN(amount) || amount <= 0 || category === "" || dateInput.value === "") {
+  if (
+    isNaN(amount) ||
+    amount <= 0 ||
+    category === "" ||
+    dateInput.value === ""
+  ) {
     alert("Please enter a valid amount, category and date.");
     return;
   }
@@ -188,34 +245,46 @@ async function addTransaction() {
   };
 
   addBtn.disabled = true;
+
   try {
     if (editingId !== null) {
-      const updated = await request("/transactions/" + editingId, {
-        method: "PUT",
-        body: JSON.stringify(payload),
-      });
-      transactions = transactions.map((t) => (t.id === updated.id ? updated : t));
+      const updated = await request(
+        "/transactions/" + editingId,
+        {
+          method: "PUT",
+          body: JSON.stringify(payload),
+        }
+      );
+
+      transactions = transactions.map((t) =>
+        t.id === updated.id ? updated : t
+      );
+
       exitEditMode();
     } else {
       const created = await request("/transactions", {
         method: "POST",
         body: JSON.stringify(payload),
       });
+
       transactions.push(created);
       clearForm();
     }
+
     showStatus("");
   } catch (err) {
     showStatus(describeError(err));
   } finally {
     addBtn.disabled = false;
   }
+
   render();
 }
 
-// 7. Load a transaction into the form for editing
+// 7. Load a transaction into the form for editing.
 function startEdit(id) {
   const t = transactions.find((item) => item.id === id);
+
   if (!t) return;
 
   editingId = id;
@@ -229,39 +298,55 @@ function startEdit(id) {
   cancelBtn.style.display = "block";
 
   render();
-  amountInput.scrollIntoView({ behavior: "smooth", block: "center" });
+
+  amountInput.scrollIntoView({
+    behavior: "smooth",
+    block: "center",
+  });
+
   amountInput.focus();
 }
 
-// 8. Delete a transaction
+// 8. Delete a transaction.
 async function deleteTransaction(id) {
   try {
-    await request("/transactions/" + id, { method: "DELETE" });
+    await request("/transactions/" + id, {
+      method: "DELETE",
+    });
+
     if (editingId === id) {
       exitEditMode();
     }
+
     transactions = transactions.filter((t) => t.id !== id);
     showStatus("");
   } catch (err) {
     showStatus(describeError(err));
   }
+
   render();
 }
 
-// 9. Set the monthly budget limit (saved on the server)
+// 9. Set the monthly budget limit (saved on the server).
 async function setBudget() {
   const value = parseFloat(budgetInput.value);
+
   if (isNaN(value) || value <= 0) {
     alert("Please enter a monthly limit greater than 0.");
     return;
   }
 
   budgetBtn.disabled = true;
+
   try {
     const saved = await request("/budget", {
       method: "PUT",
-      body: JSON.stringify({ month: getCurrentMonthKey(), limit: value }),
+      body: JSON.stringify({
+        month: getCurrentMonthKey(),
+        limit: value,
+      }),
     });
+
     monthlyBudget = saved.limit;
     showStatus("");
   } catch (err) {
@@ -269,35 +354,46 @@ async function setBudget() {
   } finally {
     budgetBtn.disabled = false;
   }
+
   render();
 }
 
-// 9b. Read an M-Pesa message and fill the form with the result
+// 9b. Read an M-Pesa message and fill the form with the result.
 async function fillFromMpesa() {
   const message = mpesaText.value.trim();
+
   if (!message) {
     alert("Paste an M-Pesa message first.");
     return;
   }
 
   mpesaBtn.disabled = true;
+
   try {
     const draft = await request("/transactions/parse", {
       method: "POST",
-      body: JSON.stringify({ message: message }),
+      body: JSON.stringify({
+        message: message,
+      }),
     });
 
     exitEditMode();
+
     amountInput.value = draft.amount;
     typeInput.value = draft.type;
     categoryInput.value = draft.category;
     noteInput.value = draft.note;
     dateInput.value = draft.date;
     mpesaText.value = "";
-    showStatus("");
 
+    showStatus("");
     render();
-    amountInput.scrollIntoView({ behavior: "smooth", block: "center" });
+
+    amountInput.scrollIntoView({
+      behavior: "smooth",
+      block: "center",
+    });
+
     amountInput.focus();
   } catch (err) {
     showStatus(describeError(err));
@@ -306,9 +402,10 @@ async function fillFromMpesa() {
   }
 }
 
-// 10. This month's income, expenses and balance
+// 10. This month's income, expenses and balance.
 function renderMonthlySummary() {
   const monthKey = getCurrentMonthKey();
+
   monthLabelEl.textContent = getMonthLabel();
 
   let income = 0;
@@ -316,6 +413,7 @@ function renderMonthlySummary() {
 
   transactions.forEach((t) => {
     if (!t.date || !t.date.startsWith(monthKey)) return;
+
     if (t.type === "income") {
       income += t.amount;
     } else if (t.type === "expense") {
@@ -329,93 +427,197 @@ function renderMonthlySummary() {
   monthlyExpensesEl.textContent = formatCurrency(expenses);
   monthlyBalanceEl.textContent = formatCurrency(balance);
 
-  monthlyBalanceEl.parentElement.classList.toggle("positive", balance >= 0);
-  monthlyBalanceEl.parentElement.classList.toggle("negative", balance < 0);
+  monthlyBalanceEl.parentElement.classList.toggle(
+    "positive",
+    balance >= 0
+  );
+
+  monthlyBalanceEl.parentElement.classList.toggle(
+    "negative",
+    balance < 0
+  );
 }
 
-// 11. Show spending against the monthly limit (current month only)
+// 11. Show spending against the monthly limit using a donut chart.
 function renderBudget() {
   if (monthlyBudget <= 0) {
     budgetStatus.textContent = "No limit set yet. Enter one above.";
     budgetStatus.className = "";
-    budgetFill.style.width = "0%";
-    budgetFill.className = "bd-fill";
+
+    budgetPercent.textContent = "0%";
+
+    budgetChart.className = "budget-chart";
+   budgetChart.style.background =
+  "conic-gradient(var(--chart-track) 0% 100%)";
+    budgetChart.setAttribute(
+      "aria-label",
+      "No monthly budget has been set"
+    );
+
     return;
   }
 
   const monthKey = getCurrentMonthKey();
 
   let spent = 0;
+
   transactions.forEach((t) => {
-    if (t.type === "expense" && t.date.startsWith(monthKey)) {
+    if (
+      t.type === "expense" &&
+      t.date &&
+      t.date.startsWith(monthKey)
+    ) {
       spent += t.amount;
     }
   });
 
   const ratio = spent / monthlyBudget;
   const left = monthlyBudget - spent;
-  const state = ratio > 1 ? "over" : ratio >= 0.8 ? "warn" : "ok";
+  const percentage = Math.round(ratio * 100);
+
+  const state =
+    ratio > 1 ? "over" : ratio >= 0.8 ? "warn" : "ok";
+
+  const chartPercentage = Math.min(100, Math.max(0, ratio * 100));
+
+  const spentColor = state === "over"
+    ? "#D9534F"
+    : state === "warn"
+      ? "#E5A443"
+      : "#2878B5";
+
+  budgetPercent.textContent = percentage + "%";
+
+  budgetChart.className = "budget-chart " + state;
+
+  budgetChart.style.background =
+  `conic-gradient(${spentColor} 0% ${chartPercentage}%, var(--chart-track) ${chartPercentage}% 100%)`;
+
+  budgetChart.setAttribute(
+    "aria-label",
+    `${percentage}% of the monthly budget used`
+  );
 
   if (left >= 0) {
-    budgetStatus.textContent = `Spent ${formatNumber(spent)} of ${formatNumber(monthlyBudget)} KES this month · ${formatNumber(left)} KES left (${Math.round(ratio * 100)}%)`;
+    budgetStatus.textContent =
+      `Spent ${formatNumber(spent)} of ${formatNumber(monthlyBudget)} KES this month · ${formatNumber(left)} KES left (${percentage}%).`;
   } else {
-    budgetStatus.textContent = `Over budget by ${formatNumber(-left)} KES! Spent ${formatNumber(spent)} of ${formatNumber(monthlyBudget)} KES this month.`;
+    budgetStatus.textContent =
+      `Over budget by ${formatNumber(-left)} KES! Spent ${formatNumber(spent)} of ${formatNumber(monthlyBudget)} KES this month.`;
   }
 
   budgetStatus.className = state;
-  budgetFill.style.width = Math.min(100, ratio * 100) + "%";
-  budgetFill.className = "bd-fill " + state;
 }
 
-// 12. Spending by category (expenses only)
+// 12. Spending by category using a pie chart.
 function renderBreakdown() {
   breakdownList.innerHTML = "";
 
   const totals = {};
+
   transactions.forEach((t) => {
     if (t.type !== "expense") return;
-    const key = t.category.trim().toLowerCase();
-    totals[key] = (totals[key] || 0) + t.amount;
+
+    const key = String(t.category || "Uncategorized")
+      .trim()
+      .toLowerCase();
+
+    if (!key) return;
+
+    totals[key] = (totals[key] || 0) + Number(t.amount || 0);
   });
 
-  const entries = Object.entries(totals).sort((a, b) => b[1] - a[1]);
+  const entries = Object.entries(totals)
+    .filter(([, amount]) => amount > 0)
+    .sort((a, b) => b[1] - a[1]);
 
   if (entries.length === 0) {
+    categoryTotal.textContent = "KES 0";
+
+    categoryChart.style.background =
+  "conic-gradient(var(--chart-track) 0% 100%)";
+
+    categoryChart.setAttribute(
+      "aria-label",
+      "No expense records available"
+    );
+
     const empty = document.createElement("li");
     empty.className = "bd-empty";
     empty.textContent = "No expenses yet.";
+
     breakdownList.appendChild(empty);
     return;
   }
 
-  const totalSpent = entries.reduce((sum, entry) => sum + entry[1], 0);
+  const totalSpent = entries.reduce(
+    (sum, entry) => sum + entry[1],
+    0
+  );
 
-  entries.forEach(([name, amount]) => {
+  categoryTotal.textContent = formatCurrency(totalSpent);
+
+  let currentPercentage = 0;
+
+  const segments = [];
+
+  entries.forEach(([name, amount], index) => {
     const raw = (amount / totalSpent) * 100;
+    const start = currentPercentage;
+    const end = currentPercentage + raw;
+
+    const color = CHART_COLORS[index % CHART_COLORS.length];
+
+    segments.push(
+      `${color} ${start}% ${end}%`
+    );
+
+    currentPercentage = end;
+
     const pct = Math.round(raw);
     const pctText = raw < 1 ? "<1%" : pct + "%";
-    const title = name.charAt(0).toUpperCase() + name.slice(1);
+
+    const title =
+      name.charAt(0).toUpperCase() + name.slice(1);
 
     const li = document.createElement("li");
+    li.className = "bd-item";
 
-    const label = document.createElement("div");
+    const swatch = document.createElement("span");
+    swatch.className = "bd-swatch";
+    swatch.style.backgroundColor = color;
+    swatch.setAttribute("aria-hidden", "true");
+
+    const label = document.createElement("span");
     label.className = "bd-label";
-    label.textContent = `${title} · ${formatNumber(amount)} KES (${pctText})`;
+    label.textContent = title;
 
-    const bar = document.createElement("div");
-    bar.className = "bd-bar";
-    const fill = document.createElement("div");
-    fill.className = "bd-fill";
-    fill.style.width = Math.max(raw, 1) + "%";
-    bar.appendChild(fill);
+    const amountText = document.createElement("span");
+    amountText.className = "bd-amount";
+    amountText.textContent = formatCurrency(amount);
 
+    const percentageText = document.createElement("span");
+    percentageText.className = "bd-percentage";
+    percentageText.textContent = pctText;
+
+    li.appendChild(swatch);
     li.appendChild(label);
-    li.appendChild(bar);
+    li.appendChild(amountText);
+    li.appendChild(percentageText);
+
     breakdownList.appendChild(li);
   });
+
+  categoryChart.style.background =
+    `conic-gradient(${segments.join(", ")})`;
+
+  categoryChart.setAttribute(
+    "aria-label",
+    `Expense distribution across ${entries.length} categories`
+  );
 }
 
-// 13. Suggest categories you have already used, plus a few common ones
+// 13. Suggest categories you have already used, plus a few common ones.
 function renderCategorySuggestions() {
   categoryList.innerHTML = "";
 
@@ -430,31 +632,42 @@ function renderCategorySuggestions() {
     "Other",
   ];
 
-  const all = [...transactions.map((t) => t.category), ...defaults];
+  const all = [
+    ...transactions.map((t) => t.category),
+    ...defaults,
+  ];
+
   const seen = new Set();
 
   all.forEach((value) => {
     const name = String(value || "").trim();
     const key = name.toLowerCase();
+
     if (name === "" || seen.has(key)) return;
+
     seen.add(key);
 
     const option = document.createElement("option");
     option.value = name;
+
     categoryList.appendChild(option);
   });
 }
 
-// 14. Draw the list and the totals on the page
+// 14. Draw the list and the totals on the page.
 function render() {
   list.innerHTML = "";
+
   let income = 0;
   let expenses = 0;
 
   if (transactions.length === 0) {
     const empty = document.createElement("li");
+
     empty.className = "empty";
-    empty.textContent = "No transactions yet. Add your first one above.";
+    empty.textContent =
+      "No transactions yet. Add your first one above.";
+
     list.appendChild(empty);
   }
 
@@ -470,7 +683,11 @@ function render() {
     }
 
     const li = document.createElement("li");
-    li.classList.add(t.type === "income" ? "tx-income" : "tx-expense");
+
+    li.classList.add(
+      t.type === "income" ? "tx-income" : "tx-expense"
+    );
+
     if (t.id === editingId) {
       li.classList.add("editing");
     }
@@ -479,25 +696,36 @@ function render() {
     const noteText = t.note ? ` · ${t.note}` : "";
 
     const text = document.createElement("span");
-    text.textContent = `${t.date} · ${t.category}${noteText} · ${sign}${formatNumber(t.amount)} KES`;
+
+    text.textContent =
+      `${t.date} · ${t.category}${noteText} · ${sign}${formatNumber(t.amount)} KES`;
 
     const actions = document.createElement("div");
     actions.className = "actions";
 
     const editBtn = document.createElement("button");
+
     editBtn.textContent = "Edit";
     editBtn.className = "edit-btn";
-    editBtn.addEventListener("click", () => startEdit(t.id));
+
+    editBtn.addEventListener("click", () => {
+      startEdit(t.id);
+    });
 
     const delBtn = document.createElement("button");
+
     delBtn.textContent = "Delete";
-    delBtn.addEventListener("click", () => deleteTransaction(t.id));
+
+    delBtn.addEventListener("click", () => {
+      deleteTransaction(t.id);
+    });
 
     actions.appendChild(editBtn);
     actions.appendChild(delBtn);
 
     li.appendChild(text);
     li.appendChild(actions);
+
     list.appendChild(li);
   });
 
@@ -516,18 +744,21 @@ function render() {
   renderCategorySuggestions();
 }
 
-// 15. Connect the buttons, draw the page, then load data from the server
+// 15. Connect the buttons, draw the page, then load data from the server.
 transactionForm.addEventListener("submit", (event) => {
   event.preventDefault();
   addTransaction();
 });
+
 cancelBtn.addEventListener("click", () => {
   exitEditMode();
   render();
 });
+
 budgetBtn.addEventListener("click", setBudget);
 mpesaBtn.addEventListener("click", fillFromMpesa);
 logoutBtn.addEventListener("click", logout);
+
 if (!dateInput.value) {
   dateInput.value = getTodayISODate();
 }
