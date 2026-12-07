@@ -8,3 +8,6 @@ venv/
 *.db-shm
 *.db-wal
 backend/backups/
+
+# Local backup files
+original-backups/
