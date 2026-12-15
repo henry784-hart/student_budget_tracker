@@ -49,15 +49,44 @@ function setMode(next) {
 
 // 4. Talking to the server
 async function request(path, options = {}) {
+  const method = (options.method || "GET").toUpperCase();
+
+  const headers = {
+    "Content-Type": "application/json",
+    ...(options.headers || {}),
+  };
+
+  // Obtain a fresh CSRF token before every state-changing request.
+  if (["POST", "PUT", "PATCH", "DELETE"].includes(method)) {
+    const csrfResponse = await fetch(API_URL + "/auth/csrf", {
+      method: "GET",
+      credentials: "include",
+    });
+
+    const csrfData = await csrfResponse.json().catch(() => ({}));
+
+    if (!csrfResponse.ok || !csrfData.csrf_token) {
+      throw new Error(
+        "Unable to establish a secure request. Please try again."
+      );
+    }
+
+    headers["X-CSRF-Token"] = csrfData.csrf_token;
+  }
+
   const response = await fetch(API_URL + path, {
-    credentials: "include",
-    headers: { "Content-Type": "application/json" },
     ...options,
+    method,
+    credentials: "include",
+    headers,
   });
+
   const data = await response.json().catch(() => ({}));
+
   if (!response.ok) {
     throw new Error(data.error || "Something went wrong.");
   }
+
   return data;
 }
 
@@ -65,6 +94,7 @@ function describeError(err) {
   if (err instanceof TypeError) {
     return "Cannot reach the server. Is the backend running on port 5000?";
   }
+
   return err.message;
 }
 

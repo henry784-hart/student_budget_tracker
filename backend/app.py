@@ -1,5 +1,6 @@
 import csv
 import hashlib
+import hmac
 import io
 import json
 import math
@@ -379,19 +380,76 @@ def current_user_id():
     return session.get("user_id")
 
 
+def rotate_csrf_token():
+    """Generate a new CSRF token for the current session."""
+    session["csrf_token"] = secrets.token_urlsafe(32)
+
+
+@app.route("/api/auth/csrf", methods=["GET"])
+def get_csrf_token():
+    """Return a CSRF token bound to the current session."""
+    token = session.get("csrf_token")
+
+    if not token:
+        token = secrets.token_urlsafe(32)
+        session["csrf_token"] = token
+
+    return jsonify({"csrf_token": token})
+
+
 @app.before_request
 def require_login():
-    """Every /api route except register/login/logout needs a signed-in user."""
-    if request.method == "OPTIONS":  # CORS preflight carries no cookies
+    """Every protected /api route requires an authenticated user."""
+    if request.method == "OPTIONS":
         return None
+
     if not request.path.startswith("/api/"):
         return None
-    if request.path in ("/api/auth/register", "/api/auth/login", "/api/auth/logout",
-                        "/api/auth/forgot-password", "/api/auth/reset-password",
-                        "/api/health"):
+
+    public_routes = (
+        "/api/auth/register",
+        "/api/auth/login",
+        "/api/auth/logout",
+        "/api/auth/forgot-password",
+        "/api/auth/reset-password",
+        "/api/auth/csrf",
+        "/api/health",
+    )
+
+    if request.path in public_routes:
         return None
+
     if current_user_id() is None:
         return jsonify({"error": "Please sign in first."}), 401
+
+    return None
+
+
+@app.before_request
+def protect_against_csrf():
+    """Require a valid session-bound token for API state changes."""
+    if not request.path.startswith("/api/"):
+        return None
+
+    if request.method in ("GET", "HEAD", "OPTIONS"):
+        return None
+
+    # Reject requests from origins outside the configured frontend allowlist.
+    origin = request.headers.get("Origin")
+
+    if origin and origin not in ALLOWED_ORIGINS:
+        return jsonify({"error": "Untrusted request origin."}), 403
+
+    expected_token = session.get("csrf_token")
+    supplied_token = request.headers.get("X-CSRF-Token")
+
+    if (
+        not isinstance(expected_token, str)
+        or not isinstance(supplied_token, str)
+        or not hmac.compare_digest(expected_token, supplied_token)
+    ):
+        return jsonify({"error": "Invalid or missing CSRF token."}), 403
+
     return None
 
 
@@ -474,6 +532,7 @@ def register():
     session.clear()
     session.permanent = True
     session["user_id"] = new_id
+    rotate_csrf_token()
     conn.close()
     return jsonify({"email": email}), 201
 
@@ -513,6 +572,7 @@ def login():
     session.clear()
     session.permanent = True
     session["user_id"] = row["id"]
+    rotate_csrf_token()
     return jsonify({"email": row["email"]})
 
 
