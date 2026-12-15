@@ -2,11 +2,47 @@ import os
 import sys
 
 import pytest
+from flask.testing import FlaskClient
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import app as app_module  # noqa: E402
 
 
+class CSRFFlaskClient(FlaskClient):
+    """Test client that automatically obtains CSRF tokens for API mutations."""
+
+    auto_csrf = True
+
+    def _add_csrf(self, args, kwargs):
+        path = args[0] if args else kwargs.get("path", "")
+
+        if self.auto_csrf and isinstance(path, str) and path.startswith("/api/"):
+            response = super().get("/api/auth/csrf")
+            assert response.status_code == 200
+
+            token = response.get_json()["csrf_token"]
+
+            headers = dict(kwargs.get("headers") or {})
+            headers.setdefault("X-CSRF-Token", token)
+            kwargs["headers"] = headers
+
+        return kwargs
+
+    def post(self, *args, **kwargs):
+        kwargs = self._add_csrf(args, kwargs)
+        return super().post(*args, **kwargs)
+
+    def put(self, *args, **kwargs):
+        kwargs = self._add_csrf(args, kwargs)
+        return super().put(*args, **kwargs)
+
+    def patch(self, *args, **kwargs):
+        kwargs = self._add_csrf(args, kwargs)
+        return super().patch(*args, **kwargs)
+
+    def delete(self, *args, **kwargs):
+        kwargs = self._add_csrf(args, kwargs)
+        return super().delete(*args, **kwargs)
 @pytest.fixture
 def anon(tmp_path, monkeypatch):
     """A client that is not signed in, against a fresh database."""
@@ -19,6 +55,8 @@ def anon(tmp_path, monkeypatch):
     )
     app_module.init_db()
     app_module._rate_events.clear()   # every test starts with fresh counters
+    app_module.app.test_client_class = CSRFFlaskClient
+
     with app_module.app.test_client() as c:
         yield c
 
@@ -32,8 +70,122 @@ def client(anon):
     )
     assert response.status_code == 201
     return anon
+# --- CSRF protection -------------------------------------------------------
 
 
+def test_csrf_token_is_stable_within_session(anon):
+    first = anon.get("/api/auth/csrf")
+    second = anon.get("/api/auth/csrf")
+
+    assert first.status_code == 200
+    assert second.status_code == 200
+    assert first.get_json()["csrf_token"] == second.get_json()["csrf_token"]
+
+
+def test_csrf_rejects_missing_token(anon):
+    anon.auto_csrf = False
+
+    response = anon.post(
+        "/api/auth/register",
+        json={"email": "missing@example.com", "password": "s3cure-pass"},
+    )
+
+    assert response.status_code == 403
+    assert response.get_json()["error"] == "Invalid or missing CSRF token."
+
+
+def test_csrf_rejects_invalid_token(anon):
+    anon.auto_csrf = False
+
+    response = anon.post(
+        "/api/auth/register",
+        json={"email": "invalid@example.com", "password": "s3cure-pass"},
+        headers={"X-CSRF-Token": "invalid-token"},
+    )
+
+    assert response.status_code == 403
+
+
+def test_csrf_rejects_logout_with_invalid_token(anon):
+    anon.auto_csrf = False
+
+    response = anon.post(
+        "/api/auth/logout",
+        headers={"X-CSRF-Token": "invalid-token"},
+    )
+
+    assert response.status_code == 403
+    assert response.get_json()["error"] == "Invalid or missing CSRF token."
+
+
+def test_csrf_accepts_valid_token(anon):
+    response = anon.post(
+        "/api/auth/register",
+        json={"email": "valid@example.com", "password": "s3cure-pass"},
+    )
+
+    assert response.status_code == 201
+
+
+def test_csrf_token_rotates_after_registration(anon):
+    initial_token = anon.get("/api/auth/csrf").get_json()["csrf_token"]
+
+    response = anon.post(
+        "/api/auth/register",
+        json={"email": "rotation@example.com", "password": "s3cure-pass"},
+    )
+
+    assert response.status_code == 201
+
+    authenticated_token = anon.get("/api/auth/csrf").get_json()["csrf_token"]
+
+    assert authenticated_token != initial_token
+
+
+def test_csrf_token_rotates_after_login(anon):
+    register_response = anon.post(
+        "/api/auth/register",
+        json={"email": "login-rotation@example.com", "password": "s3cure-pass"},
+    )
+    assert register_response.status_code == 201
+
+    previous_token = anon.get("/api/auth/csrf").get_json()["csrf_token"]
+
+    anon.post("/api/auth/logout")
+
+    anonymous_token = anon.get("/api/auth/csrf").get_json()["csrf_token"]
+
+    login_response = anon.post(
+        "/api/auth/login",
+        json={
+            "email": "login-rotation@example.com",
+            "password": "s3cure-pass",
+        },
+    )
+
+    assert login_response.status_code == 200
+
+    authenticated_token = anon.get("/api/auth/csrf").get_json()["csrf_token"]
+
+    assert authenticated_token != anonymous_token
+    assert authenticated_token != previous_token
+
+
+def test_csrf_rejects_untrusted_origin(anon):
+    csrf_response = anon.get("/api/auth/csrf")
+    token = csrf_response.get_json()["csrf_token"]
+
+    response = anon.post(
+        "/api/auth/register",
+        json={"email": "origin@example.com", "password": "s3cure-pass"},
+        headers={
+            "X-CSRF-Token": token,
+            "Origin": "https://evil.example",
+        },
+    )
+
+    assert response.status_code == 403
+    assert response.get_json()["error"] == "Untrusted request origin."
 def make_tx(**overrides):
     data = {
         "amount": 100,
@@ -412,15 +564,26 @@ def test_unknown_api_route_returns_json(anon):
 
 def test_cors_preflight_is_not_blocked_by_login(anon):
     origin = "http://127.0.0.1:5500"
-    response = anon.options("/api/transactions", headers={
-        "Origin": origin,
-        "Access-Control-Request-Method": "GET",
-        "Access-Control-Request-Headers": "content-type",
-    })
+
+    response = anon.options(
+        "/api/transactions",
+        headers={
+            "Origin": origin,
+            "Access-Control-Request-Method": "POST",
+            "Access-Control-Request-Headers": "content-type,x-csrf-token",
+        },
+    )
+
     assert response.status_code < 400
     assert response.headers["Access-Control-Allow-Origin"] == origin
     assert response.headers["Access-Control-Allow-Credentials"] == "true"
 
+    allowed_headers = response.headers.get(
+        "Access-Control-Allow-Headers", ""
+    ).lower()
+
+    assert "content-type" in allowed_headers
+    assert "x-csrf-token" in allowed_headers
 
 def test_cors_rejects_unknown_origin(anon):
     response = anon.get("/api/transactions", headers={"Origin": "https://evil.example"})
