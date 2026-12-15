@@ -44,13 +44,13 @@ CROSS_SITE_COOKIES = bool(os.environ.get("CROSS_SITE_COOKIES"))
 
 app.config.update(
     SECRET_KEY=SECRET_KEY,
-           SESSION_COOKIE_NAME="budget_session",
-    SESSION_COOKIE_HTTPONLY=True,   # JavaScript cannot read the cookie
+    SESSION_COOKIE_NAME="budget_session",
+    SESSION_COOKIE_HTTPONLY=True,
     SESSION_COOKIE_SAMESITE="None" if CROSS_SITE_COOKIES else "Lax",
     SESSION_COOKIE_SECURE=CROSS_SITE_COOKIES or IS_PRODUCTION,
+    SESSION_COOKIE_PARTITIONED=CROSS_SITE_COOKIES,
     PERMANENT_SESSION_LIFETIME=timedelta(days=7),
-    MAX_CONTENT_LENGTH=64 * 1024,   # reject bodies bigger than 64 KB
-        SESSION_COOKIE_PARTITIONED=CROSS_SITE_COOKIES,  # lets the cookie survive third-party cookie blocking
+    MAX_CONTENT_LENGTH=64 * 1024,
 )
 
 # Allow the static frontend (Live Server / GitHub Pages) to call this API.

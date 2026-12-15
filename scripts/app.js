@@ -182,12 +182,15 @@ async function logout() {
     await request("/auth/logout", {
       method: "POST",
     });
-  } catch (err) {
-    // Even if the call fails, drop the local state and go to login.
-  }
 
-  transactions = [];
-  location.replace("login.html");
+    transactions = [];
+    location.replace("login.html");
+  } catch (err) {
+    showStatus(
+      "Unable to sign out securely. Please check your connection and try again."
+    );
+    logoutBtn.disabled = false;
+  }
 }
 
 function describeError(err) {

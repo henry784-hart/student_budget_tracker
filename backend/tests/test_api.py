@@ -106,6 +106,18 @@ def test_csrf_rejects_invalid_token(anon):
     assert response.status_code == 403
 
 
+def test_csrf_rejects_logout_with_invalid_token(anon):
+    anon.auto_csrf = False
+
+    response = anon.post(
+        "/api/auth/logout",
+        headers={"X-CSRF-Token": "invalid-token"},
+    )
+
+    assert response.status_code == 403
+    assert response.get_json()["error"] == "Invalid or missing CSRF token."
+
+
 def test_csrf_accepts_valid_token(anon):
     response = anon.post(
         "/api/auth/register",
